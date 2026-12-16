@@ -420,7 +420,7 @@ function Contact() {
 
 function Work() {
   const [filter, setFilter] = useState("All");
-  const filters = ["All", "UI/UX", "AI Video", "Video Editing", "Graphic", "Motion"];
+  const filters = ["All", "UI/UX", "AI Video", "Video Editing", "Graphic"];
   const list = useMemo(() => (filter === "All" ? projects : projects.filter((p) => p.category === filter)), [filter]);
   return (
     <main className="work-page">
