@@ -116,18 +116,4 @@ export const projects = [
     process: ["Hook with a bold focal subject", "Layer type, colour and light for contrast", "Test legibility at feed size"],
     gallery: ["/work/thumb-camping.webp", "/work/thumb-scrims.png"],
   },
-  {
-    slug: "motion-5",
-    title: "Motion — 3D Title Study",
-    category: "Motion",
-    year: "2026",
-    description: "A 3D title study — geometric forms in teal and brass resolving into a bold MOTION mark.",
-    role: "Motion design · 3D",
-    tools: ["ElevenLabs", "Blender", "After Effects"],
-    thumbnail: "/videos/v2.jpg",
-    video_url: "/videos/v2.mp4",
-    isPlaceholder: false,
-    process: ["Block the 3D forms", "Animate the reveal", "Light, grade and finish"],
-    gallery: ["/videos/v2.jpg"],
-  },
 ];
