@@ -1,11 +1,11 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, EmailStr, Field, ConfigDict
 from typing import List
 import uuid
 from datetime import datetime, timezone
@@ -39,7 +39,7 @@ class StatusCheckCreate(BaseModel):
 
 class ContactSubmission(BaseModel):
     name: str
-    email: str
+    email: EmailStr
     project_type: str
     message: str
     website: str = ""
@@ -56,7 +56,6 @@ async def root():
 @api_router.post("/contact", response_model=ContactSubmissionResponse)
 async def create_contact_submission(input: ContactSubmission):
     if input.website:
-        from fastapi import HTTPException
         raise HTTPException(status_code=400, detail="Spam check failed")
     submission = ContactSubmissionResponse(
         id=str(uuid.uuid4()),
