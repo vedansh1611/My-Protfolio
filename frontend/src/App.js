@@ -7,6 +7,7 @@ import { projects } from "@/data/projects";
 import "@/App.css";
 
 const SECTION_IDS = ["work", "services", "about", "contact"];
+const SLIDE_MS = 2000; // time each image stays on screen in a card slider
 const EASE = [0.16, 1, 0.3, 1];
 const roles = ["UI/UX DESIGNER", "AI VIDEO CREATOR", "VIDEO EDITOR", "MOTION DESIGNER", "GRAPHIC DESIGNER"];
 const tools = ["FIGMA", "AFTER EFFECTS", "DAVINCI RESOLVE", "ILLUSTRATOR", "PHOTOSHOP", "BLENDER", "RUNWAY", "EMERGENT"];
@@ -172,15 +173,58 @@ function ButtonLink({ to, children, secondary = false }) {
   );
 }
 
+function ImageSlider({ slides, title, delay = 0 }) {
+  const rootRef = useRef(null);
+  const [state, setState] = useState({ cur: 0, prev: -1 });
+  const [inView, setInView] = useState(true);
+
+  // Only run while the card is on screen (saves work, keeps cards in step when you scroll back).
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!inView || slides.length < 2) return undefined;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let interval;
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        setState((s) => ({ cur: (s.cur + 1) % slides.length, prev: s.cur }));
+      }, SLIDE_MS);
+    }, delay);
+    return () => { clearTimeout(start); clearInterval(interval); };
+  }, [inView, slides.length, delay]);
+
+  return (
+    <div className="slider" ref={rootRef} data-testid="card-slider">
+      {slides.map((src, i) => (
+        <div key={src} className={`slide ${i === state.cur ? "is-active" : i === state.prev ? "is-prev" : "is-next"}`} aria-hidden={i !== state.cur}>
+          <img src={src} alt={`${title} — screen ${i + 1} of ${slides.length}`} decoding="async" />
+        </div>
+      ))}
+      <div className="slide-dots" aria-hidden="true">
+        {slides.map((src, i) => <span key={src} className={i === state.cur ? "on" : ""} />)}
+      </div>
+    </div>
+  );
+}
+
 function ProjectCard({ project, index }) {
   const vidRef = useRef(null);
   const hasVideo = Boolean(project.video_url);
+  const slides = !hasVideo && project.slides && project.slides.length > 1 ? project.slides : null;
   return (
     <motion.div className={`project-cell project-${index % 4}`} initial={{ y: 60, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.9, delay: (index % 2) * 0.12, ease: EASE }}>
       <Link to={`/work/${project.slug}`} className="project-card" data-testid={`project-card-${project.slug}`} onMouseEnter={() => { if (hasVideo && vidRef.current) vidRef.current.play().catch(() => {}); }} onMouseLeave={() => { if (hasVideo && vidRef.current) vidRef.current.pause(); }}>
         <div className="project-image">
           {hasVideo ? (
             <video ref={vidRef} src={project.video_url} poster={project.thumbnail} muted loop playsInline preload="metadata" data-testid={`card-preview-${project.slug}`} />
+          ) : slides ? (
+            <ImageSlider slides={slides} title={project.title} delay={(index % 3) * 600} />
           ) : (
             <img src={project.thumbnail} alt={`${project.title} project visual`} loading="lazy" />
           )}
